@@ -1,0 +1,158 @@
+# Model assumptions.
+# Every numeric entry is {value, unit, source}. A source starting with "TODO"
+# is a placeholder that has not been checked against a published tariff or
+# filing. The UI lists all of them under "Data and assumptions".
+
+cargo:
+  vessel_capacity_m3:
+    value: 174000
+    unit: m3
+    source: "Brief default. 174k m3 is the standard size of current newbuild LNG carriers."
+  fill_fraction:
+    value: 0.98
+    unit: fraction of tank volume
+    source: "Brief default. Typical IGC Code filling limit."
+  lng_density_t_per_m3:
+    value: 0.45
+    unit: t/m3
+    source: "Brief default. LNG density is roughly 0.42 to 0.47 t/m3 depending on composition."
+  mmbtu_per_tonne:
+    value: 52.0
+    unit: MMBtu/t
+    source: "Brief default. Gross heating value; 0.45 t/m3 x 52 MMBtu/t = 23.4 MMBtu/m3."
+
+voyage:
+  speed_laden_knots:
+    value: 17.5
+    unit: knots
+    source: "Brief default. Typical service speed is 17 to 19.5 knots."
+  speed_ballast_knots:
+    value: 17.5
+    unit: knots
+    source: "Brief default."
+  port_days_load:
+    value: 1.0
+    unit: days
+    source: "Brief default."
+  port_days_discharge:
+    value: 1.0
+    unit: days
+    source: "Brief default."
+  boiloff_pct_per_day:
+    value: 0.10
+    unit: "% of cargo per laden day"
+    source: "Brief default. Modern two-stroke vessels are closer to 0.08; exposed as a slider."
+
+charter:
+  default_usd_per_day:
+    value: 60000
+    unit: USD/day
+    source: "Brief default. Overridden by data/static/freight_weekly.csv when it has real rows for the month, or by the UI slider."
+  basin_by_export_region:
+    value:
+      us_gulf: atlantic
+      west_africa: atlantic
+      middle_east: pacific
+      australia: pacific
+      southeast_asia: pacific
+    unit: charter basin
+    source: "Atlantic rate (Spark30S basis) for Atlantic loadings, Pacific rate (Spark25S basis) for the rest. Middle East mapped to Pacific: TODO verify."
+  use_example_freight_rows:
+    value: false
+    unit: boolean
+    source: "Rows in freight_weekly.csv whose source_url is 'example' are ignored unless this is true."
+
+port_costs:
+  load_usd:
+    value: 150000
+    unit: USD per call
+    source: "TODO: verify against published port tariffs. Placeholder for port dues, pilotage, towage."
+  discharge_usd:
+    value: 150000
+    unit: USD per call
+    source: "TODO: verify against published port tariffs. Placeholder."
+
+canal_fees:
+  panama_laden_usd:
+    value: 420000
+    unit: USD per transit
+    source: "TODO: verify against published tariff (Panama Canal Authority LNG carrier tolls, Neopanamax locks)."
+  panama_ballast_usd:
+    value: 370000
+    unit: USD per transit
+    source: "TODO: verify against published tariff (Panama Canal Authority)."
+  suez_laden_usd:
+    value: 450000
+    unit: USD per transit
+    source: "TODO: verify against published tariff (Suez Canal Authority, SCNT-based)."
+  suez_ballast_usd:
+    value: 400000
+    unit: USD per transit
+    source: "TODO: verify against published tariff (Suez Canal Authority)."
+
+us_fob:
+  henry_hub_multiplier:
+    value: 1.15
+    unit: x Henry Hub
+    source: "Cheniere long-term SPA structure (115% of Henry Hub plus a fixed fee), described in Cheniere public filings."
+  liquefaction_fee_usd_mmbtu:
+    value: 2.50
+    unit: USD/MMBtu
+    source: "Brief default. TODO: verify; published US tolling fees are roughly 2.25 to 3.50."
+
+fob_cost_regions:
+  value: [us_gulf]
+  unit: export regions
+  source: "Only US cargoes have a modelled FOB cost (Henry Hub formula above). Other origins are price-takers: netbacks only."
+
+regions:
+  nw_europe:
+    label: NW Europe
+    price_index: europe
+    regas_usd_mmbtu:
+      value: 0.50
+      unit: USD/MMBtu
+      source: "TODO: verify against terminal tariffs (Gate, Zeebrugge, Grain)."
+    basis_usd_mmbtu:
+      value: 0.0
+      unit: USD/MMBtu
+      source: "Difference to the Europe proxy. Zero by default."
+  japan_korea:
+    label: Japan/Korea
+    price_index: asia
+    regas_usd_mmbtu:
+      value: 0.40
+      unit: USD/MMBtu
+      source: "TODO: verify against terminal tariffs."
+    basis_usd_mmbtu:
+      value: 0.0
+      unit: USD/MMBtu
+      source: "Difference to the Asia proxy. Zero by default."
+  china:
+    label: China
+    price_index: asia
+    regas_usd_mmbtu:
+      value: 0.45
+      unit: USD/MMBtu
+      source: "TODO: verify against terminal tariffs."
+    basis_usd_mmbtu:
+      value: 0.0
+      unit: USD/MMBtu
+      source: "Difference to the Asia proxy. Zero by default."
+  india:
+    label: India
+    price_index: asia
+    regas_usd_mmbtu:
+      value: 0.50
+      unit: USD/MMBtu
+      source: "TODO: verify against terminal tariffs (Petronet Dahej)."
+    basis_usd_mmbtu:
+      value: 0.0
+      unit: USD/MMBtu
+      source: "Difference to the Asia proxy. Zero by default; India usually prices below Japan, so set a negative basis if you have a view."
+
+model:
+  start_month:
+    value: "2016-01"
+    unit: YYYY-MM
+    source: "First month of US Gulf Coast LNG exports (Sabine Pass, February 2016)."

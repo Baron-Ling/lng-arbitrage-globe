@@ -1,0 +1,44 @@
+# Knockout scenarios.
+#
+# Each control (see chokepoints.yaml) is open, restricted or closed.
+# Restricted: every transit adds delay_days, and a cargo gets through with
+# probability transit_probability. Otherwise it takes the best route that
+# avoids the chokepoint; if there is none, that share of supply is stranded.
+
+restricted_defaults:
+  panama:
+    delay_days: 5
+    transit_probability: 0.5
+    source: "TODO: placeholder, set from Panama Canal Authority transit data"
+  suez_red_sea:
+    delay_days: 2
+    transit_probability: 0.5
+    source: "TODO: placeholder"
+  hormuz:
+    delay_days: 2
+    transit_probability: 0.5
+    source: "TODO: placeholder"
+  malacca:
+    delay_days: 2
+    transit_probability: 0.5
+    source: "TODO: placeholder"
+
+scenarios:
+  baseline:
+    label: All open
+    controls: {}
+  panama_closed:
+    label: Panama closed
+    controls: {panama: closed}
+  suez_closed:
+    label: Suez / Bab el-Mandeb closed
+    controls: {suez_red_sea: closed}
+  hormuz_closed:
+    label: Hormuz closed
+    controls: {hormuz: closed}
+  malacca_closed:
+    label: Malacca closed
+    controls: {malacca: closed}
+
+# Also generate every combination of two closed controls.
+pairwise_closures: true

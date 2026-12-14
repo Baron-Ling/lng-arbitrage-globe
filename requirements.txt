@@ -1,0 +1,10 @@
+searoute==1.6.2
+geojson==3.3.0
+networkx==3.6.1
+PyYAML==6.0.4
+mini-racer==0.14.1
+pytest==9.2.0
+iniconfig==2.3.1
+packaging==26.4
+pluggy==1.7.0
+Pygments==2.21.0

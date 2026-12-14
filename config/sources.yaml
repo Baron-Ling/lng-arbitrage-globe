@@ -1,0 +1,43 @@
+# Downloaded inputs. Each file is saved to data/raw/<file> and recorded in
+# data/raw/manifest.json with its URL, retrieval time, sha256 and licence.
+# Licence text checked against the FRED series pages on 2026-12-14.
+
+downloads:
+  henry_hub_daily:
+    url: https://fred.stlouisfed.org/graph/fredgraph.csv?id=DHHNGSP
+    file: DHHNGSP.csv
+    kind: fred_csv
+    series: DHHNGSP
+    description: Henry Hub natural gas spot price, daily, USD/MMBtu
+    publisher: U.S. Energy Information Administration, retrieved from FRED, Federal Reserve Bank of St. Louis
+    licence: "Public domain, citation requested (FRED category for EIA data)"
+    citation: "U.S. Energy Information Administration, Henry Hub Natural Gas Spot Price [DHHNGSP], retrieved from FRED, Federal Reserve Bank of St. Louis"
+
+  asia_lng_proxy:
+    url: https://fred.stlouisfed.org/graph/fredgraph.csv?id=PNGASJPUSDM
+    file: PNGASJPUSDM.csv
+    kind: fred_csv
+    series: PNGASJPUSDM
+    description: "Global price of LNG, Asia, monthly, USD/MMBtu. Japan import price, partly oil-indexed. Used as a JKM proxy."
+    publisher: International Monetary Fund, Primary Commodity Prices, retrieved from FRED
+    licence: "Copyright IMF, citation required. Terms: https://www.imf.org/external/terms.htm"
+    citation: "International Monetary Fund, Global price of LNG, Asia [PNGASJPUSDM], retrieved from FRED, Federal Reserve Bank of St. Louis"
+
+  europe_gas_proxy:
+    url: https://fred.stlouisfed.org/graph/fredgraph.csv?id=PNGASEUUSDM
+    file: PNGASEUUSDM.csv
+    kind: fred_csv
+    series: PNGASEUUSDM
+    description: "Global price of Natural gas, EU, monthly, USD/MMBtu. Used as a TTF proxy."
+    publisher: International Monetary Fund, Primary Commodity Prices, retrieved from FRED
+    licence: "Copyright IMF, citation required. Terms: https://www.imf.org/external/terms.htm"
+    citation: "International Monetary Fund, Global price of Natural gas, EU [PNGASEUUSDM], retrieved from FRED, Federal Reserve Bank of St. Louis"
+
+  land:
+    url: https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_110m_land.geojson
+    file: ne_110m_land.geojson
+    kind: geojson
+    description: Natural Earth 1:110m land polygons, release v5.1.2, used only as the globe base map
+    publisher: Natural Earth
+    licence: Public domain
+    citation: "Made with Natural Earth. Free vector and raster map data @ naturalearthdata.com"
