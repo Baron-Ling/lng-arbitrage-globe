@@ -7,21 +7,21 @@
 
 restricted_defaults:
   panama:
-    delay_days: 5
-    transit_probability: 0.5
-    source: "TODO: placeholder, set from Panama Canal Authority transit data"
+    delay_days: 12
+    transit_probability: 0.35
+    source: "Calibrated to the 2023 drought. Share of US LNG deliveries to Asia going via Panama fell from 63% (Feb 2023) to 21-25% (Nov 2023 to Jan 2024), about a third of normal (OIES NG 188, 'LNG Shipping Chokepoints', Feb 2024, p13). Waiting time for unreserved slots averaged about 15 days in mid-December 2023 against a normal 2 to 3 (IEA, reported by Oil & Gas Journal, 29 Jan 2024), so 12 extra days."
   suez_red_sea:
     delay_days: 2
     transit_probability: 0.5
-    source: "TODO: placeholder"
+    source: "Illustrative setting for the 'restricted' option, not calibrated to an event: LNG carriers either used Bab el-Mandeb or stopped (see the 2024 replay)."
   hormuz:
     delay_days: 2
     transit_probability: 0.5
-    source: "TODO: placeholder"
+    source: "Illustrative setting for the 'restricted' option, not calibrated to an event (see the 2026 replay for the observed closure)."
   malacca:
     delay_days: 2
     transit_probability: 0.5
-    source: "TODO: placeholder"
+    source: "Illustrative setting for the 'restricted' option, not calibrated to an event."
 
 scenarios:
   baseline:
@@ -48,19 +48,19 @@ pairwise_closures: true
 
 # Historical replays. Each is evaluated for every month in its window, using
 # that month's prices; `month` is where the UI jumps when the preset is chosen.
-# Dates and severities are placeholders to check: every source is TODO and
-# nothing here is hardcoded in the model code. end_month null means the window
-# runs to the latest month with prices.
+# Dates and severities come from the sources listed with each replay; nothing
+# here is hardcoded in the model code. end_month null means the window runs to
+# the latest month with prices.
 replays:
   replay_panama_2023:
     label: 2023 Panama drought
     start_month: "2023-08"
-    end_month: "2024-03"
+    end_month: "2024-01"
     month: "2023-11"
     controls:
-      panama: {status: restricted, delay_days: 10, transit_probability: 0.3}
-    note: "Canal capacity limited by low water; modelled as restricted, not shut. The Red Sea diversions overlap from 2024-01: combine them by hand to see both."
-    source: TODO
+      panama: {status: restricted, delay_days: 12, transit_probability: 0.35}
+    note: "Canal capacity limited by low water; modelled as restricted, not shut. The window is the period OIES documents; slots were raised again from January 2024. The Red Sea closure overlaps in 2024-01: combine them by hand to see both."
+    source: "Panama Canal Authority cut the daily transit cap to 32 on 25 July 2023 and to 22 reservation slots in December 2023, raised to 24 in January 2024; LNG volumes via Panama fell by two-thirds between August 2023 and January 2024 (OIES NG 188, Feb 2024, p4 and p9-10). Severity as in restricted_defaults.panama."
   replay_red_sea_2024:
     label: 2024 Red Sea diversions
     start_month: "2024-01"
@@ -68,8 +68,8 @@ replays:
     month: "2024-02"
     controls:
       suez_red_sea: closed
-    note: "LNG carriers avoiding Bab el-Mandeb. Set end_month once sourced."
-    source: TODO
+    note: "LNG carriers avoiding Bab el-Mandeb. Suez Canal counts of LNG carriers (122 in July to September 2026, SCA via See News) are not the same as Red Sea transits: they include cargoes that enter the canal from the Mediterranean only."
+    source: "No LNG cargo crossed the Red Sea after 12 January 2024 (OIES NG 188, Feb 2024, p4 and p16). LNG traffic through Bab el-Mandeb had 'nearly stopped' as of December 2026 (WiseVoter, 5 Dec 2026), so the window is left open."
   replay_hormuz_2026:
     label: 2026 Hormuz disruption
     start_month: "2026-03"
@@ -77,5 +77,5 @@ replays:
     month: "2026-03"
     controls:
       hormuz: closed
-    note: "Modelled as a full closure. If the strait stayed partly open, set it to restricted with a transit probability."
-    source: TODO
+    note: "Modelled as a full closure. A short partial reopening after a June 2026 US-Iran memorandum did not last. The strait was still severely restricted in December 2026."
+    source: "Strait closed from 28 February 2026 (hormuz.now timeline); Qatari LNG production curtailed on 11 March 2026 (EPRINC). Qatar shipped 18 LNG cargoes in the first six months of the war against 509 a year earlier, about 3.5% (ICIS data reported by Euronews, 31 Aug 2026)."

@@ -56,7 +56,7 @@ charter:
       australia: pacific
       southeast_asia: pacific
     unit: charter basin
-    source: "Atlantic rate (Spark30S basis) for Atlantic loadings, Pacific rate (Spark25S basis) for the rest. Middle East mapped to Pacific: TODO verify."
+    source: "Spark30S Atlantic is assessed on Sabine Pass to Gate and Spark25S Pacific on North West Shelf to Tianjin (ICE contract names for the Spark freight futures). Spark has no Middle East route; mapping it to Pacific is a modelling choice. Only used when freight_weekly.csv has real rows."
   use_example_freight_rows:
     value: false
     unit: boolean
@@ -64,31 +64,31 @@ charter:
 
 port_costs:
   load_usd:
-    value: 150000
+    value: 70000
     unit: USD per call
-    source: "TODO: verify against published port tariffs. Placeholder for port dues, pilotage, towage."
+    source: "Wood Mackenzie (quoted by Riviera Maritime Media, 'The hidden geography of LNG shipping risk'): ocean-access export hubs such as the US Gulf, Qatar and West Africa are typically below USD 70,000 per port call. Upper end used."
   discharge_usd:
     value: 150000
     unit: USD per call
-    source: "TODO: verify against published port tariffs. Placeholder."
+    source: "S&P Global Platts freight subscriber note (2024) uses per-call port charges for TFDE carriers of USD 150,000 at Barcelona, 250,000 at Tianjin and 100,000 at Map Ta Phut. Barcelona figure used for all import terminals."
 
 canal_fees:
   panama_laden_usd:
-    value: 420000
+    value: 656700
     unit: USD per transit
-    source: "TODO: verify against published tariff (Panama Canal Authority LNG carrier tolls, Neopanamax locks)."
+    source: "Panama Canal Authority, Maritime Services Tariffs (January 2025): neopanamax fixed component USD 300,000 per transit plus LNG capacity tariff USD 2.05 per m3 (item 1010.NN01, from 1 Jan 2025). 300,000 + 2.05 x 174,000 m3. Tolls only: booking, tugs and line handlers excluded."
   panama_ballast_usd:
-    value: 370000
+    value: 558195
     unit: USD per transit
-    source: "TODO: verify against published tariff (Panama Canal Authority)."
+    source: "Panama Canal Authority, Notes on Tolls and Maritime Tariffs (October 2026): ballast tolls are 85% of laden tolls, applied to the fixed and capacity components. 0.85 x 656,700."
   suez_laden_usd:
-    value: 450000
+    value: 931700
     unit: USD per transit
-    source: "TODO: verify against published tariff (Suez Canal Authority, SCNT-based)."
+    source: "Suez Canal Authority transit dues schedule from 15 Jan 2024, rate 5 (LNG carriers), laden SDR/SCNT bands 10.42, 8.11, 7.02, 5.43, 5.03, 4.80, 4.67; plus 19% LNG surcharge from 15 Jul 2026 (SCA Periodical 20/2026, reported by Middle East Observer and the SENA toll calculator) and a USD 3,800 service charge. Assumes 102,000 SCNT (inferred: Leth Agencies gives about 85,000 SCNT for a 145,000 m3 membrane carrier, scaled to 174,000 m3) and USD 1.35388 per SDR (IMF, 6 Nov 2026). 575,950 SDR x 1.19 x 1.35388 + 3,800. Current rates applied to every month; past rebates and lower surcharges are not modelled."
   suez_ballast_usd:
-    value: 400000
+    value: 792200
     unit: USD per transit
-    source: "TODO: verify against published tariff (Suez Canal Authority)."
+    source: "Same schedule, ballast SDR/SCNT bands 8.87, 6.89, 5.97, 4.61, 4.27, 4.08, 3.97, same surcharge, SCNT and SDR rate. 489,360 SDR x 1.19 x 1.35388 + 3,800."
 
 us_fob:
   henry_hub_multiplier:
@@ -96,9 +96,9 @@ us_fob:
     unit: x Henry Hub
     source: "Cheniere long-term SPA structure (115% of Henry Hub plus a fixed fee), described in Cheniere public filings."
   liquefaction_fee_usd_mmbtu:
-    value: 2.50
+    value: 3.00
     unit: USD/MMBtu
-    source: "Brief default. TODO: verify; published US tolling fees are roughly 2.25 to 3.50."
+    source: "Most common fixed fee in Sabine Pass SPAs (KOGAS, GAIL, Total, Centrica at USD 3.00; BG 2.25, Gas Natural Fenosa 2.49), Sabine Pass Liquefaction Form S-4/A (SEC, 2014). Corpus Christi SPAs (Endesa, Pertamina) use 3.50, Cheniere SEC filings (2014)."
 
 fob_cost_regions:
   value: [us_gulf]
@@ -110,9 +110,9 @@ regions:
     label: NW Europe
     price_index: europe
     regas_usd_mmbtu:
-      value: 0.50
+      value: 0.35
       unit: USD/MMBtu
-      source: "TODO: verify against terminal tariffs (Gate, Zeebrugge, Grain)."
+      source: "Gate terminal tariff page: most recent sale of throughput capacity (berthing, storage, regasification) at EUR 12.5 million per bcm, read as per year. 1 bcm = 1/1.36 mt x 52 MMBtu/t = 38.2 million MMBtu, so EUR 0.327/MMBtu, at 1.079 USD/EUR (FRED DEXUSEU, 11 Dec 2026)."
     basis_usd_mmbtu:
       value: 0.0
       unit: USD/MMBtu
@@ -123,7 +123,7 @@ regions:
     regas_usd_mmbtu:
       value: 0.40
       unit: USD/MMBtu
-      source: "TODO: verify against terminal tariffs."
+      source: "Modelling assumption: no published per-unit regasification tariff was found for Japanese or Korean terminals, which are run by vertically integrated utilities. Set close to the Gate figure."
     basis_usd_mmbtu:
       value: 0.0
       unit: USD/MMBtu
@@ -132,9 +132,9 @@ regions:
     label: China
     price_index: asia
     regas_usd_mmbtu:
-      value: 0.45
+      value: 0.96
       unit: USD/MMBtu
-      source: "TODO: verify against terminal tariffs."
+      source: "PipeChina regasification tariffs of 0.18 to 0.312 yuan/m3 (Argus, 'PipeChina outlines tariffs for LNG terminals', 2020); midpoint 0.246 yuan/m3 x 26.15 m3/MMBtu (1,360 m3 of gas per tonne, 52 MMBtu/t) = 6.43 yuan/MMBtu, at 6.6808 yuan/USD (FRED DEXCHUS, 11 Dec 2026)."
     basis_usd_mmbtu:
       value: 0.0
       unit: USD/MMBtu
@@ -143,9 +143,9 @@ regions:
     label: India
     price_index: asia
     regas_usd_mmbtu:
-      value: 0.50
+      value: 0.72
       unit: USD/MMBtu
-      source: "TODO: verify against terminal tariffs (Petronet Dahej)."
+      source: "Petronet Dahej regasification tariff of Rs 66.06/MMBtu (Argus, 'India's Petronet offers lower LNG regas rates'), at 92.33 rupees/USD (FRED DEXINUS, 11 Dec 2026)."
     basis_usd_mmbtu:
       value: 0.0
       unit: USD/MMBtu

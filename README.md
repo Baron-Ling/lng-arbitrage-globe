@@ -63,19 +63,22 @@ October 2026, the latest month with all three price series. Asia proxy 28.98, Eu
 
 | Origin | Asia: dest, route, netback | Europe: dest, route, netback | Arb | Breakeven spread | US arb |
 |---|---|---|---|---|---|
-| Sabine Pass | Tokyo Bay, Panama, 26.97 | Dunkirk, direct, 27.34 | -0.37 | +0.73 | +21.41 |
-| Ras Laffan | Dahej, direct, 28.19 | Dunkirk, Suez, 26.93 | +1.26 | -0.91 | |
-| Gorgon | Dapeng, direct, 28.01 | Dunkirk, Suez, 26.49 | +1.52 | -1.18 | |
-| Bonny | Dahej, Cape, 27.36 | Dunkirk, direct, 27.41 | -0.06 | +0.41 | |
+| Sabine Pass | Tokyo Bay, Panama, 26.89 | Dunkirk, direct, 27.51 | -0.62 | +0.99 | +21.07 |
+| Ras Laffan | Dahej, direct, 27.99 | Dunkirk, Suez, 26.87 | +1.11 | -0.76 | |
+| Gorgon | Pyeongtaek, direct, 27.96 | Dunkirk, Cape, 26.63 | +1.33 | -0.99 | |
+| Bonny | Dahej, Cape, 27.16 | Dunkirk, direct, 27.58 | -0.42 | +0.78 | |
 
 | Scenario | Tonne-mile index | Supply knocked out | US Gulf to Japan | Qatar to NW Europe |
 |---|---|---|---|---|
-| Panama closed | 109.8 | 0 | +15.5 days (Cape) | |
-| Suez / Bab el-Mandeb closed | 113.5 | 0 | | +11.4 days (Cape) |
-| Hormuz closed | 68.0 | 82.8 mtpa | | stranded |
-| Malacca closed | 102.6 | 0 | | |
+| Panama closed | 110.6 | 0 | +15.5 days (Cape) | |
+| Suez / Bab el-Mandeb closed | 110.5 | 0 | | +11.4 days (Cape) |
+| Hormuz closed | 69.4 | 82.8 mtpa | | stranded |
+| Malacca closed | 104.1 | 0 | | |
+| Panama restricted (2023 drought severity) | 110.6 | 0 | +15.5 days (Cape) | |
 
-Over the 130 months since 2016, closing Panama flips the US arb from east to west in 11 months; closing Suez flips the Gulf arb in 2.
+Gorgon's European cargo goes round the Cape even with Suez open: at 60,000 USD/day the extra days cost less than the 2026 Suez tolls. With the drought severity (12 extra days at each transit) a restricted Panama also loses to the Cape, so it behaves like a closure.
+
+Over the 130 months since 2016, closing Panama flips the US arb from east to west in 10 months; closing Suez flips the Gulf arb in 2.
 
 ## Data
 
@@ -86,22 +89,23 @@ Over the 130 months since 2016, closing Panama flips the US arb from east to wes
 | Europe gas price, monthly (TTF proxy) | IMF Primary Commodity Prices, PNGASEUUSDM via FRED | As above |
 | Sea routes | `searoute` 1.6.2, built on the Eurostat SeaRoute maritime network | searoute: Apache-2.0. Eurostat SeaRoute: EUPL-1.2 |
 | Land polygons | Natural Earth 1:110m land, v5.1.2 | Public domain |
-| Terminals | `data/static/terminals.csv`, hand-curated with a source per row | Approximate nameplate figures, marked TODO verify |
+| Terminals | `data/static/terminals.csv`, capacities from the GIIGNL Annual Report 2026 Edition (2025 data), source per row | Figures cited, report free to download |
 | Freight | `data/static/freight_weekly.csv`, hand-logged | Ships with example rows only, which are ignored by default |
 | JOGMEC spot survey | `data/static/jogmec_spot.csv`, manual | Optional overlay; empty by default |
 | Global Gas Infrastructure Tracker (optional) | Global Energy Monitor, saved by the user to `data/manual/` | CC BY 4.0. Not used by the default build |
 | Live AIS (optional) | aisstream.io, needs a free key | Off by default |
 
-Every download is logged in `data/raw/manifest.json` with URL, retrieval time, sha256 and licence. Every hand-entered number is in a CSV with a `source` column or in `config/*.yaml` with a unit and source; values not yet checked against a published tariff say `TODO`.
+Every download is logged in `data/raw/manifest.json` with URL, retrieval time, sha256 and licence. Every hand-entered number is in a CSV with a `source` column or in `config/*.yaml` with a unit and source; where no published figure exists, the source says it is a modelling assumption.
 
 ## Limitations
 
 - Asian and European prices are monthly IMF proxies, not daily JKM or TTF. The Asia series is a Japan import price, partly oil-indexed. All Asian destinations share it, so the nearest Asian terminal usually wins; set a regional basis in `config/assumptions.yaml` to change that.
 - Freight is hand-logged or set with a slider, not a Spark assessment feed.
-- Canal tolls, port costs, regas and liquefaction fees are approximations marked TODO.
-- Terminal capacities are approximate; Corpus Christi Stage 3 and NLNG Train 7 are not included.
+- Canal tolls are December 2026 tariffs applied to every month, so earlier years carry today's Suez surcharge and none of the past rebates. The Suez toll assumes 102,000 Suez Canal net tons, inferred from a rule of thumb, not a ship's certificate.
+- Port costs are one figure per call for all loading ports and one for all discharge ports. No per-unit regas tariff is published for Japan or Korea, so that region uses an assumed 0.40 USD/MMBtu. China and India tariffs are converted at December 2026 exchange rates.
+- Terminal capacities are end-2025 nameplate figures (GIIGNL); Corpus Christi trains started in 2026, NLNG Train 7 and the 2026 Dahej expansion are not included.
 - Routes are shortest by distance per candidate; the ballast leg retraces the laden route; bunker fuel beyond boil-off and ballast heel are not modelled.
-- The historical replays use placeholder dates and severities (`source: TODO` in `config/scenarios.yaml`).
+- Each replay applies one setting for its whole window. The Panama severity comes from the share of US LNG deliveries to Asia that still went via the canal, which mixes canal limits with traders' route choices. The suez_red_sea, hormuz and malacca 'restricted' defaults are illustrative, not calibrated to an event.
 - The live AIS layer is terrestrial, crowd-sourced, cannot tell LNG carriers from other large tankers, and is optional. Its parser follows the aisstream.io documentation but has not been run against live data here.
 
 With Platts JKM, ICE TTF and Spark freight plugged in, the same pipeline runs daily.

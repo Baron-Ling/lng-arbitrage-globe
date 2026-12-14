@@ -113,9 +113,9 @@
         <li>Europe price: IMF "Global price of Natural gas, EU", monthly. Used in place of TTF.</li>
         <li>All Asian destinations share the Asia proxy, so the nearest Asian terminal usually wins. Set a regional basis in config/assumptions.yaml to change that.</li>
         <li>Freight: the charter slider, or hand-logged weekly rates when data/static/freight_weekly.csv has real rows for the month. Not a Spark feed.</li>
-        <li>Canal tolls, port costs and regas fees are placeholders marked TODO below.</li>
+        <li>Canal tolls are December 2026 tariffs (Panama Canal Authority, Suez Canal Authority) applied to every month. Port costs, regas fees and the liquefaction fee are cited below; Japan/Korea regas is an assumption, as no tariff is published.</li>
         <li>Routes: searoute (Eurostat maritime network), shortest by distance per candidate. The ballast leg retraces the laden route.</li>
-        <li>Terminal capacities are approximate nameplate figures.</li>
+        <li>Terminal capacities are end-2025 nameplate figures from the GIIGNL Annual Report 2026.</li>
         <li>Restricted chokepoints: each transit adds the delay, and a cargo gets through with the stated probability; otherwise it takes the best route avoiding it. With no alternative, that share of supply is stranded.</li>
       </ul>
       <h3>Sources</h3>
