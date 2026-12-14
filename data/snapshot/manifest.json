@@ -1,0 +1,50 @@
+{
+  "asia_lng_proxy": {
+    "bytes": 11872,
+    "citation": "International Monetary Fund, Global price of LNG, Asia [PNGASJPUSDM], retrieved from FRED, Federal Reserve Bank of St. Louis",
+    "description": "Global price of LNG, Asia, monthly, USD/MMBtu. Japan import price, partly oil-indexed. Used as a JKM proxy.",
+    "file": "PNGASJPUSDM.csv",
+    "licence": "Copyright IMF, citation required. Terms: https://www.imf.org/external/terms.htm",
+    "publisher": "International Monetary Fund, Primary Commodity Prices, retrieved from FRED",
+    "retrieved_at": "2026-12-14T20:17:12Z",
+    "sha256": "c5556160aad228dd4ed98c4adc56a015d88ad0fa6d0e24007777c274a9f769fa",
+    "status": "live",
+    "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=PNGASJPUSDM"
+  },
+  "europe_gas_proxy": {
+    "bytes": 11850,
+    "citation": "International Monetary Fund, Global price of Natural gas, EU [PNGASEUUSDM], retrieved from FRED, Federal Reserve Bank of St. Louis",
+    "description": "Global price of Natural gas, EU, monthly, USD/MMBtu. Used as a TTF proxy.",
+    "file": "PNGASEUUSDM.csv",
+    "licence": "Copyright IMF, citation required. Terms: https://www.imf.org/external/terms.htm",
+    "publisher": "International Monetary Fund, Primary Commodity Prices, retrieved from FRED",
+    "retrieved_at": "2026-12-14T20:17:20Z",
+    "sha256": "d6a1aca486d8a22e0b843e4656200d4b128715f0bf99d094e1c68f9d8db1f44b",
+    "status": "live",
+    "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=PNGASEUUSDM"
+  },
+  "henry_hub_daily": {
+    "bytes": 116777,
+    "citation": "U.S. Energy Information Administration, Henry Hub Natural Gas Spot Price [DHHNGSP], retrieved from FRED, Federal Reserve Bank of St. Louis",
+    "description": "Henry Hub natural gas spot price, daily, USD/MMBtu",
+    "file": "DHHNGSP.csv",
+    "licence": "Public domain, citation requested (FRED category for EIA data)",
+    "publisher": "U.S. Energy Information Administration, retrieved from FRED, Federal Reserve Bank of St. Louis",
+    "retrieved_at": "2026-12-14T20:17:02Z",
+    "sha256": "7038dd69ea59fe7bd15091d75811f60ae89ca0d7bd6cbd5fd4985937b66e7ba6",
+    "status": "live",
+    "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DHHNGSP"
+  },
+  "land": {
+    "bytes": 138160,
+    "citation": "Made with Natural Earth. Free vector and raster map data @ naturalearthdata.com",
+    "description": "Natural Earth 1:110m land polygons, release v5.1.2, used only as the globe base map",
+    "file": "ne_110m_land.geojson",
+    "licence": "Public domain",
+    "publisher": "Natural Earth",
+    "retrieved_at": "2026-12-14T20:17:20Z",
+    "sha256": "9e0729ee253ca7d7a5c4ae9395fb1902264c5377c52e224d13dd85010e2835d9",
+    "status": "live",
+    "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_110m_land.geojson"
+  }
+}

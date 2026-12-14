@@ -41,3 +41,42 @@ downloads:
     publisher: Natural Earth
     licence: Public domain
     citation: "Made with Natural Earth. Free vector and raster map data @ naturalearthdata.com"
+
+# Optional, never needed by the default build. If a Global Energy Monitor
+# Global Gas Infrastructure Tracker file (CC BY 4.0; the download is behind a
+# form) is saved in data/manual/, lngglobe/terminals.py adds its operating LNG
+# terminals to the curated list. The column names below are a best guess and
+# could not be checked without the file: adjust them to match your download.
+optional:
+  gem_ggit:
+    file_glob: "*.csv"
+    licence: CC BY 4.0
+    citation: "Global Energy Monitor, Global Gas Infrastructure Tracker"
+    columns:
+      name: TerminalName
+      type: FacilityType
+      status: Status
+      country: Country
+      lat: Latitude
+      lon: Longitude
+      capacity_mtpa: CapacityInMtpa
+    keep_status: [operating]
+    min_capacity_mtpa: 2.0
+    dedupe_km: 30
+    country_region:
+      United States: us_gulf
+      Qatar: middle_east
+      United Arab Emirates: middle_east
+      Oman: middle_east
+      Australia: australia
+      Nigeria: west_africa
+      Malaysia: southeast_asia
+      Netherlands: nw_europe
+      Belgium: nw_europe
+      United Kingdom: nw_europe
+      France: nw_europe
+      Germany: nw_europe
+      Japan: japan_korea
+      South Korea: japan_korea
+      China: china
+      India: india

@@ -9,7 +9,10 @@ import sys
 from .config import ROOT
 
 # (step name, module) in build order. Each module exposes run(args).
-STEPS = []
+STEPS = [
+    ("fetch", "lngglobe.fetch"),
+    ("process", "lngglobe.process"),
+]
 
 
 def run_tests(args):
@@ -21,13 +24,16 @@ def run_tests(args):
 def run_step(name, args):
     if name == "test":
         return run_tests(args)
+    if name == "snapshot":
+        from .fetch import make_snapshot
+        return make_snapshot(args)
     module = dict(STEPS)[name]
     importlib.import_module(module).run(args)
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="lngglobe")
-    parser.add_argument("step", choices=[s for s, _ in STEPS] + ["test", "build"])
+    parser.add_argument("step", choices=[s for s, _ in STEPS] + ["test", "snapshot", "build"])
     parser.add_argument("--offline", action="store_true",
                         help="skip downloads and use data/snapshot")
     parser.add_argument("--with-ais", action="store_true",

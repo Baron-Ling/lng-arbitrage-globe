@@ -1,4 +1,5 @@
 searoute==1.6.2
+certifi==2026.11.20
 geojson==3.3.0
 networkx==3.6.1
 PyYAML==6.0.4
