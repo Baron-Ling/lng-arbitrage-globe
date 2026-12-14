@@ -1,5 +1,7 @@
 # LNG arbitrage globe
 
+Live page: https://baron-ling.github.io/lng-arbitrage-globe/
+
 A 3D globe of the seaborne LNG trade built only from free data. For nine export terminals and ten import terminals it works out the FOB netback of a cargo on every sea route, which destination wins, the Asia-versus-Europe arb and the spread at which it flips. A knockout panel closes Panama, Suez/Bab el-Mandeb, Hormuz or Malacca, and shows cargoes rerouting, voyage days and shipping costs rising, and Gulf supply being stranded when Hormuz shuts.
 
 The framing comes from systems biology. The shipping network is treated like a gene regulatory network: chokepoints are hub nodes, their betweenness centrality says how much flow depends on them, and a knockout removes a node to see how the system reroutes and which outputs change sign.
@@ -9,7 +11,8 @@ The framing comes from systems biology. The shipping network is treated like a g
 ## Reproduce
 
 ```
-git clone <this repo> && cd <repo>
+git clone https://github.com/Baron-Ling/lng-arbitrage-globe.git
+cd lng-arbitrage-globe
 make install
 make all
 ```
@@ -121,7 +124,7 @@ Useful commands: `make fetch`, `make routes`, `make model` (prints the baseline 
 
 ## Deploy
 
-`.github/workflows/pages.yml` builds from the committed snapshot on every push to `main` and publishes `site/` to GitHub Pages. Run it by hand (workflow_dispatch) to download fresh data first. `ci.yml` runs the same offline build and tests on Python 3.11 and 3.14 for pull requests. Enable Pages with "GitHub Actions" as the source in the repository settings.
+`.github/workflows/pages.yml` builds from the committed snapshot on every push to `main` and publishes `site/` to GitHub Pages. Run it by hand (workflow_dispatch) to download fresh data first. `ci.yml` runs the same offline build and tests on Python 3.11 and 3.14 for pull requests. In a fork, enable Pages with "GitHub Actions" as the source in the repository settings.
 
 Scenario presets can be linked directly, for example `#hormuz_closed` or `#replay_panama_2023`.
 
