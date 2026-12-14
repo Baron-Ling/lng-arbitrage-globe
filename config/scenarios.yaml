@@ -39,6 +39,9 @@ scenarios:
   malacca_closed:
     label: Malacca closed
     controls: {malacca: closed}
+  panama_restricted:
+    label: Panama restricted (partial)
+    controls: {panama: restricted}
 
 # Also generate every combination of two closed controls.
 pairwise_closures: true

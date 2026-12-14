@@ -14,6 +14,7 @@ STEPS = [
     ("process", "lngglobe.process"),
     ("routes", "lngglobe.routes"),
     ("model", "lngglobe.model"),
+    ("scenarios", "lngglobe.scenarios"),
 ]
 
 

@@ -43,12 +43,21 @@ def segments_cross(p1, p2, q1, q2):
     return (d1 > 0) != (d2 > 0) and (d3 > 0) != (d4 > 0)
 
 
+def unwrap(coords):
+    """Make longitudes continuous: no step between points larger than 180 degrees."""
+    out = [list(coords[0])]
+    for lon, lat in coords[1:]:
+        out.append([_near(lon, out[-1][0]), lat])
+    return out
+
+
 def crosses_gate(coords, gate):
     """True if the polyline crosses the gate segment.
 
-    searoute keeps longitudes continuous (they can pass -180 or 180), so the
+    Longitudes are made continuous first (they can pass -180 or 180), so the
     gate is also tested shifted by 360 degrees either way.
     """
+    coords = unwrap(coords)
     (g1, g2) = gate
     for shift in (-360.0, 0.0, 360.0):
         q1 = (g1[0] + shift, g1[1])
