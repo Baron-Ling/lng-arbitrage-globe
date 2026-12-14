@@ -142,7 +142,7 @@ def run(args):
     rows, status = build_prices()
     build_freight()
     build_jogmec()
-    fetch.write_json(config.PROCESSED / "data_status.json", status)
+    config.write_json(config.PROCESSED / "data_status.json", status)
     full = [r for r in rows if r.get("asia_proxy") and r.get("europe_proxy") and r.get("henry_hub")]
     log.info("prices: %d months from %s to %s, %d with all three series",
              len(rows), rows[0]["month"], rows[-1]["month"], len(full))

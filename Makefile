@@ -5,7 +5,7 @@ FLAGS := $(if $(filter 1,$(OFFLINE)),--offline,)
 
 .PHONY: all install fetch process routes model scenarios test site serve snapshot clean
 
-all: fetch process test
+all: fetch process routes test
 
 install:
 	python3 -m venv .venv

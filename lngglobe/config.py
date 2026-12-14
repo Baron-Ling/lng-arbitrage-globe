@@ -1,5 +1,6 @@
 """Paths and config loading."""
 
+import json
 import logging
 from pathlib import Path
 
@@ -51,3 +52,14 @@ def entries(node, path=()):
 
 def assumptions():
     return values(load_yaml("assumptions.yaml"))
+
+
+def write_json(path, obj, compact=False):
+    """Deterministic JSON: sorted keys, fixed separators, trailing newline."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        if compact:
+            json.dump(obj, f, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+        else:
+            json.dump(obj, f, indent=2, sort_keys=True, ensure_ascii=False)
+        f.write("\n")

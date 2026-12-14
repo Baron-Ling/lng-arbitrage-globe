@@ -55,12 +55,6 @@ def validate(spec, body):
         raise ValueError(f"unknown kind {spec['kind']}")
 
 
-def write_json(path, obj):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(obj, f, indent=2, sort_keys=True, ensure_ascii=False)
-        f.write("\n")
-
 
 def fetch_all(offline=False, downloader=download):
     """Fetch every source. Returns the manifest dict."""
@@ -90,7 +84,7 @@ def fetch_all(offline=False, downloader=download):
             target.unlink(missing_ok=True)
             log.warning("%s: using snapshot (%s)", key, entry["reason"])
         manifest[key] = entry
-    write_json(config.RAW / "manifest.json", manifest)
+    config.write_json(config.RAW / "manifest.json", manifest)
     return manifest
 
 
@@ -124,7 +118,7 @@ def make_snapshot(args=None):
     for key, spec in sources.items():
         if spec["kind"] == "geojson":
             shutil.copyfile(config.RAW / spec["file"], config.SNAPSHOT / spec["file"])
-    write_json(config.SNAPSHOT / "manifest.json", manifest)
+    config.write_json(config.SNAPSHOT / "manifest.json", manifest)
     log.info("snapshot refreshed in %s", config.SNAPSHOT)
 
 
