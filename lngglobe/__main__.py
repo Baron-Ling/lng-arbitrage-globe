@@ -13,6 +13,7 @@ STEPS = [
     ("fetch", "lngglobe.fetch"),
     ("process", "lngglobe.process"),
     ("routes", "lngglobe.routes"),
+    ("model", "lngglobe.model"),
 ]
 
 

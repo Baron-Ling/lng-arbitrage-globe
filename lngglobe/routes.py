@@ -137,6 +137,7 @@ def build(terminal_rows=None):
                     routes[rid] = {
                         "nm": round(nm, 3),
                         "chokepoints": cps,
+                        "controls": sorted(c for c in controls if set(controls[c]["passages"]) & set(passages)),
                         "via": via_label(cps),
                         "coords": rounded,
                     }
