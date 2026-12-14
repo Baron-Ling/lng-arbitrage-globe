@@ -6,3 +6,7 @@ requires-python = ">=3.11"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+filterwarnings = [
+    # mini-racer 0.14.1 ctypes layout notice on Python 3.14; not our code
+    "ignore:Due to '_pack_':DeprecationWarning",
+]

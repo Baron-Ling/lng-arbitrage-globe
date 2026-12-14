@@ -15,6 +15,7 @@ STEPS = [
     ("routes", "lngglobe.routes"),
     ("model", "lngglobe.model"),
     ("scenarios", "lngglobe.scenarios"),
+    ("site", "lngglobe.export"),
 ]
 
 

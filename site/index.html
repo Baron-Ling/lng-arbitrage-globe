@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LNG arbitrage globe</title>
+<meta name="description" content="FOB netbacks for LNG cargoes by sea route, with chokepoint knockouts for Panama, Suez, Hormuz and Malacca. Built from free data.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="LNG arbitrage globe">
+<meta property="og:description" content="FOB netbacks for LNG cargoes by sea route, with chokepoint knockouts. Built from free data.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <div id="globe-wrap">
+    <div id="globe" role="img" aria-label="Globe showing LNG shipping routes coloured by netback"></div>
+    <div id="legend" aria-hidden="true">
+      <div class="bar"></div>
+      <div class="ticks"><span>-1.0</span><span>-0.25</span><span>0</span><span>+0.25</span><span>+1.0</span></div>
+      <div class="caption">Route netback minus best other destination, USD/MMBtu (square-root scale). Width: export capacity.</div>
+    </div>
+  </div>
+
+  <aside id="panel">
+    <header>
+      <h1>LNG arbitrage globe</h1>
+      <p class="muted">FOB netbacks by sea route. Prices are monthly IMF proxies, not daily JKM or TTF.</p>
+    </header>
+
+    <section id="controls">
+      <div class="field">
+        <label for="month">Month</label>
+        <input type="range" id="month" min="0" max="0" step="1">
+        <output id="month-out" for="month"></output>
+      </div>
+      <p id="price-line" class="muted small"></p>
+
+      <fieldset>
+        <legend>Prices</legend>
+        <label><input type="radio" name="price-mode" value="proxy" checked> IMF proxies</label>
+        <label><input type="radio" name="price-mode" value="manual"> Manual</label>
+        <span id="manual-inputs" hidden>
+          <label>Asia (JKM) <input type="number" id="manual-asia" step="0.1" min="0"></label>
+          <label>Europe (TTF) <input type="number" id="manual-europe" step="0.1" min="0"></label>
+        </span>
+      </fieldset>
+
+      <div class="field">
+        <label for="preset">Scenario</label>
+        <select id="preset"></select>
+      </div>
+      <p id="preset-note" class="muted small" hidden></p>
+
+      <fieldset id="controls-list">
+        <legend>Chokepoints</legend>
+      </fieldset>
+
+      <div class="field">
+        <label for="charter">Charter</label>
+        <input type="range" id="charter" min="10000" max="250000" step="5000">
+        <output id="charter-out" for="charter"></output>
+      </div>
+      <label id="logged-wrap" class="small" hidden><input type="checkbox" id="use-logged" checked> <span id="logged-text"></span></label>
+
+      <div class="field">
+        <label for="boiloff">Boil-off</label>
+        <input type="range" id="boiloff" min="0.05" max="0.15" step="0.01">
+        <output id="boiloff-out" for="boiloff"></output>
+      </div>
+
+      <label class="small"><input type="checkbox" id="best-only"> Show only each origin's best destination</label>
+    </section>
+
+    <section>
+      <h2>Scenario vs all open</h2>
+      <p id="summary"></p>
+    </section>
+
+    <section>
+      <h2>By origin</h2>
+      <table id="origins">
+        <thead>
+          <tr>
+            <th scope="col">Origin</th>
+            <th scope="col" title="Best destination region and route">Goes to</th>
+            <th scope="col" title="Best Asia netback, USD/MMBtu FOB">Asia</th>
+            <th scope="col" title="Best Europe netback, USD/MMBtu FOB">Eur</th>
+            <th scope="col" title="Asia minus Europe netback. Positive: cargo goes east">Arb</th>
+            <th scope="col" title="Asia minus Europe price spread at which the netbacks are equal">B/E</th>
+            <th scope="col" title="Best netback minus 1.15 x Henry Hub + tolling fee. Negative: cargo would be cancelled">US arb</th>
+            <th scope="col" title="Change in laden days to the all-open best destination">&Delta; days</th>
+            <th scope="col" title="Change in shipping cost to the all-open best destination, USD/MMBtu">&Delta; ship</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <p class="muted small">Netbacks in USD/MMBtu loaded (FOB). Regions: NWE NW Europe, JK Japan/Korea, CN China, IN India.</p>
+    </section>
+
+    <section>
+      <h2>Chokepoint load</h2>
+      <table id="centrality">
+        <thead><tr><th scope="col">Chokepoint</th><th scope="col" title="Share of capacity-weighted terminal-to-terminal flow on shortest paths">All open</th><th scope="col">Scenario</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p class="muted small">Betweenness on the searoute network, restricted to terminal pairs and weighted by capacity. Shortest paths by distance.</p>
+    </section>
+
+    <section id="about">
+      <h2>Data and assumptions</h2>
+      <ul class="small">
+        <li>Asia price: IMF "Global price of LNG, Asia", monthly. A Japan import price, partly oil-indexed. Used in place of JKM.</li>
+        <li>Europe price: IMF "Global price of Natural gas, EU", monthly. Used in place of TTF.</li>
+        <li>All Asian destinations share the Asia proxy, so the nearest Asian terminal usually wins. Set a regional basis in config/assumptions.yaml to change that.</li>
+        <li>Freight: the charter slider, or hand-logged weekly rates when data/static/freight_weekly.csv has real rows for the month. Not a Spark feed.</li>
+        <li>Canal tolls, port costs and regas fees are placeholders marked TODO below.</li>
+        <li>Routes: searoute (Eurostat maritime network), shortest by distance per candidate. The ballast leg retraces the laden route.</li>
+        <li>Terminal capacities are approximate nameplate figures.</li>
+        <li>Restricted chokepoints: each transit adds the delay, and a cargo gets through with the stated probability; otherwise it takes the best route avoiding it. With no alternative, that share of supply is stranded.</li>
+      </ul>
+      <h3>Sources</h3>
+      <ul id="sources" class="small"></ul>
+      <details>
+        <summary class="small">All assumptions</summary>
+        <table id="assumptions" class="small">
+          <thead><tr><th scope="col">Name</th><th scope="col">Value</th><th scope="col">Source</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </details>
+    </section>
+    <p id="error" class="error" hidden></p>
+  </aside>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/globe.gl@2.46.2/dist/globe.gl.min.js"
+        integrity="sha384-1uolMBZ25k3zJcNwCLEv49+L+m2dZudqAzsoSAJfQTzDCSBxJzrMuZ2dkp/5JKiT"
+        crossorigin="anonymous"></script>
+<script src="js/model.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

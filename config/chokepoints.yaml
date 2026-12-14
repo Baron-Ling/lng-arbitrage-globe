@@ -3,36 +3,45 @@
 # A route traverses a chokepoint if searoute reports one of its passage tags
 # (searoute 1.6.2, marnet edge attribute "passage"), or, where searoute has no
 # tag, if the route crosses the chokepoint's gate: a line segment given as
-# [[lon, lat], [lon, lat]].
+# [[lon, lat], [lon, lat]]. marker is a display position only, approximate.
 
 chokepoints:
   panama:
     label: Panama Canal
+    marker: [-79.7, 9.1]
     passages: [panama]
   suez:
     label: Suez Canal
+    marker: [32.4, 30.6]
     passages: [suez]
   bab_el_mandeb:
     label: Bab el-Mandeb
+    marker: [43.4, 12.6]
     passages: [babalmandab]
   hormuz:
     label: Strait of Hormuz
+    marker: [56.4, 26.5]
     passages: [ormuz]
   malacca:
     label: Strait of Malacca
+    marker: [100.2, 3.6]
     passages: [malacca]
   sunda:
     label: Sunda Strait
+    marker: [105.8, -5.9]
     passages: [sunda]
   gibraltar:
     label: Strait of Gibraltar
+    marker: [-5.6, 35.95]
     passages: [gibraltar]
   cape_of_good_hope:
     label: Cape of Good Hope
+    marker: [19.0, -35.2]
     gate: [[20.0, -34.83], [20.0, -70.0]]
     gate_source: "Meridian 20E from Cape Agulhas (34.83S) southwards. Every route round southern Africa crosses it. searoute's 'south_africa' tag covers only a Southern Ocean shortcut, so it is not used."
   dover:
     label: Dover Strait
+    marker: [1.5, 51.0]
     gate: [[1.31, 51.12], [1.85, 50.96]]
     gate_source: "Straight line Dover to Calais, approximate. searoute has no tag here."
 
