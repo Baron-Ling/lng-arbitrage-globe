@@ -32,8 +32,10 @@ test:
 site:
 	$(CLI) site
 
+PORT ?= 8000
+
 serve:
-	$(PYTHON) -m http.server 8000 --directory site
+	$(PYTHON) -m http.server $(PORT) --directory site
 
 snapshot:
 	$(CLI) snapshot

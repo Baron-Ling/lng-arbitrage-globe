@@ -103,33 +103,72 @@ def rounded(obj, places=6):
     return obj
 
 
+def evaluate_month(ctx, month, controls):
+    return model.evaluate(model.inputs_for(month, ctx["network"], ctx["terminals"], ctx["params"],
+                                           ctx["prices"], ctx["freight"], controls=controls))
+
+
 def report(ctx, month, defs):
-    def inputs(controls):
-        return model.inputs_for(month, ctx["network"], ctx["terminals"], ctx["params"],
-                                ctx["prices"], ctx["freight"], controls=controls)
-    base = model.evaluate(inputs(model.open_controls(ctx["network"]["control_names"])))
+    base = evaluate_month(ctx, month, model.open_controls(ctx["network"]["control_names"]))
     out = {}
     for sid, d in defs.items():
-        scn = model.evaluate(inputs(d["controls"]))
+        scn = evaluate_month(ctx, month, d["controls"])
         out[sid] = dict(compare(base, scn), label=d["label"], controls=d["controls"])
     return out
 
 
-def flip_history(ctx, defs):
-    """{scenario: {origin: months in which the scenario flips the arb sign}} over all months."""
+def flip_history(ctx, defs, months=None):
+    """{scenario: {origin: months in which the scenario flips the arb sign}}."""
     names = ctx["network"]["control_names"]
     out = {sid: {} for sid in defs}
-    for month in sorted(ctx["prices"]):
-        def run_with(controls):
-            return model.evaluate(model.inputs_for(month, ctx["network"], ctx["terminals"], ctx["params"],
-                                                   ctx["prices"], ctx["freight"], controls=controls))
-        base = run_with(model.open_controls(names))
+    for month in months or sorted(ctx["prices"]):
+        base = evaluate_month(ctx, month, model.open_controls(names))
         for sid, d in defs.items():
-            scn = run_with(d["controls"])
-            for oid, o in compare(base, scn)["origins"].items():
+            for oid, o in compare(base, evaluate_month(ctx, month, d["controls"]))["origins"].items():
                 if o["flipped"]:
                     out[sid].setdefault(oid, []).append(month)
     return out
+
+
+def replay_report(ctx, replays):
+    """Each replay evaluated for every month of its window with that month's prices."""
+    names = ctx["network"]["control_names"]
+    all_months = sorted(ctx["prices"])
+    out = {}
+    for sid, d in replays.items():
+        end = d.get("end_month") or all_months[-1]
+        window = [m for m in all_months if d["start_month"] <= m <= end]
+        months = {}
+        flips = {}
+        for m in window:
+            c = compare(evaluate_month(ctx, m, model.open_controls(names)), evaluate_month(ctx, m, d["controls"]))
+            months[m] = {
+                "tonne_mile_index": c["totals"]["tonne_mile_index"],
+                "knocked_out_mtpa": c["totals"]["knocked_out_mtpa"],
+                "arb_flips": c["totals"]["arb_flips"],
+                "arb": {o: [v["arb_base"], v["arb"]] for o, v in c["origins"].items()},
+            }
+            for o in c["totals"]["arb_flips"]:
+                flips.setdefault(o, []).append(m)
+        tm = [v["tonne_mile_index"] for v in months.values()]
+        out[sid] = {
+            "label": d["label"], "start_month": d["start_month"], "end_month": end,
+            "months_with_prices": len(window),
+            "mean_tonne_mile_index": sum(tm) / len(tm) if tm else None,
+            "arb_flip_months": flips,
+            "months": months,
+            "source": d.get("source"),
+        }
+    return out
+
+
+def print_replays(rep):
+    print("\nHistorical replays (each month priced with its own proxies)")
+    for sid, r in rep.items():
+        flips = ", ".join(f"{o} {len(ms)}" for o, ms in sorted(r["arb_flip_months"].items())) or "none"
+        tm = "n/a" if r["mean_tonne_mile_index"] is None else f"{r['mean_tonne_mile_index']:.1f}"
+        print(f"  {r['label']:28} {r['start_month']} to {r['end_month']} ({r['months_with_prices']} months), "
+              f"mean TM index {tm}, arb flips: {flips}. Source: {r['source']}")
 
 
 def print_flips(hist, defs, n_months):
@@ -156,16 +195,20 @@ def print_report(res, month):
 def run(args):
     ctx = model.context()
     month = max(ctx["prices"])
-    defs = {k: v for k, v in definitions().items() if not v.get("replay")}
+    all_defs = definitions()
+    defs = {k: v for k, v in all_defs.items() if not v.get("replay")}
     res = report(ctx, month, defs)
     hist = flip_history(ctx, defs)
     for sid in res:
         res[sid]["arb_flip_months"] = hist[sid]
-    config.write_json(config.PROCESSED / "scenarios.json", rounded({"month": month, "scenarios": res}))
+    rep = replay_report(ctx, {k: v for k, v in all_defs.items() if v.get("replay")})
+    config.write_json(config.PROCESSED / "scenarios.json",
+                      rounded({"month": month, "scenarios": res, "replays": rep}))
     net = network.build()
     config.write_json(config.PROCESSED / "network.json", rounded(net))
     log.info("scenarios: %d evaluated at %s; centrality for %d closure sets",
              len(res), month, len(net["by_closed"]))
     print_report(res, month)
     print_flips(hist, defs, len(ctx["prices"]))
+    print_replays(rep)
     network.print_table(net)

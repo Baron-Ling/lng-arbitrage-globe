@@ -45,3 +45,37 @@ scenarios:
 
 # Also generate every combination of two closed controls.
 pairwise_closures: true
+
+# Historical replays. Each is evaluated for every month in its window, using
+# that month's prices; `month` is where the UI jumps when the preset is chosen.
+# Dates and severities are placeholders to check: every source is TODO and
+# nothing here is hardcoded in the model code. end_month null means the window
+# runs to the latest month with prices.
+replays:
+  replay_panama_2023:
+    label: 2023 Panama drought
+    start_month: "2023-08"
+    end_month: "2024-03"
+    month: "2023-11"
+    controls:
+      panama: {status: restricted, delay_days: 10, transit_probability: 0.3}
+    note: "Canal capacity limited by low water; modelled as restricted, not shut. The Red Sea diversions overlap from 2024-01: combine them by hand to see both."
+    source: TODO
+  replay_red_sea_2024:
+    label: 2024 Red Sea diversions
+    start_month: "2024-01"
+    end_month: null
+    month: "2024-02"
+    controls:
+      suez_red_sea: closed
+    note: "LNG carriers avoiding Bab el-Mandeb. Set end_month once sourced."
+    source: TODO
+  replay_hormuz_2026:
+    label: 2026 Hormuz disruption
+    start_month: "2026-03"
+    end_month: null
+    month: "2026-03"
+    controls:
+      hormuz: closed
+    note: "Modelled as a full closure. If the strait stayed partly open, set it to restricted with a transit probability."
+    source: TODO

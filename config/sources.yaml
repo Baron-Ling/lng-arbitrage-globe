@@ -80,3 +80,14 @@ optional:
       South Korea: japan_korea
       China: china
       India: india
+
+  # Live AIS, off by default: python -m lngglobe site --with-ais with
+  # AISSTREAM_API_KEY set (free key from aisstream.io), after
+  # pip install -r requirements-ais.txt.
+  ais:
+    endpoint: wss://stream.aisstream.io/v0/stream
+    minutes: 10
+    box_half_width_deg: 1.5
+    tanker_types: [80, 89]
+    min_length_m: 250
+    licence: "aisstream.io terms of service; data is crowd-sourced terrestrial AIS"

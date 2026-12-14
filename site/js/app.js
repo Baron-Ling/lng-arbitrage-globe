@@ -60,6 +60,11 @@
       });
     })).then(function (parts) {
       names.forEach(function (n, i) { D[n] = parts[i]; });
+      // optional live AIS layer, only present after a --with-ais build
+      if (!D.meta.ais) return;
+      return fetch("data/ais.json").then(function (r) { return r.ok ? r.json() : null; })
+        .catch(function () { return null; })
+        .then(function (ais) { D.ais = ais; });
     });
   }
 
@@ -148,7 +153,10 @@
     custom.textContent = "Custom";
     custom.hidden = true;
     preset.appendChild(custom);
-    preset.addEventListener("change", function () { applyPreset(preset.value); });
+    preset.addEventListener("change", function () {
+      applyPreset(preset.value);
+      history.replaceState(null, "", preset.value === "baseline" ? location.pathname : "#" + preset.value);
+    });
 
     var list = $("controls-list");
     Object.keys(D.model.controls).sort().forEach(function (c) {
@@ -216,6 +224,14 @@
     $("preset-note").hidden = note.length === 0;
     syncControls();
     update();
+  }
+
+  function applyHash() {
+    var linked = decodeURIComponent(location.hash.slice(1));
+    if (!linked || !D.model.scenarios[linked]) return false;
+    $("preset").value = linked;
+    applyPreset(linked);
+    return true;
   }
 
   function syncControls() {
@@ -315,6 +331,14 @@
           (stranded ? "<br>stranded: no open route" : "")
       });
     });
+    if (D.ais) {
+      D.ais.ships.forEach(function (v) {
+        points.push({
+          lat: v.lat, lon: v.lon, capacity_mtpa: 0.2, color: "#5fb3b3",
+          label: esc(v.name || "MMSI " + v.mmsi) + "<br>" + v.length_m + " m, AIS type " + v.type + "<br>" + esc(v.time_utc || "")
+        });
+      });
+    }
     var closedCp = {}, restrictedCp = {};
     Object.keys(S.controls).forEach(function (c) {
       D.model.controls[c].chokepoints.forEach(function (cp) {
@@ -419,6 +443,15 @@
     var text = "Tonne-mile index " + fixed(t.tonne_mile_index, 1) + " (all open = 100). " +
       "Supply knocked out " + fixed(t.knocked_out_mtpa, 1) + " mtpa. " +
       "Arb sign flips this month: " + (names.length ? names.join(", ") : "none") + ".";
+    var replay = (D.scenarios.replays || {})[S.preset];
+    if (replay) {
+      var rflips = Object.keys(replay.arb_flip_months).sort().map(function (id) {
+        return shortName(byId[id]) + " " + replay.arb_flip_months[id].length;
+      });
+      text += " Replay window " + replay.start_month + " to " + replay.end_month + " (" +
+        replay.months_with_prices + " months, each with its own prices, default charter and boil-off): mean tonne-mile index " +
+        fixed(replay.mean_tonne_mile_index, 1) + "; arb flips: " + (rflips.length ? rflips.join(", ") + " months" : "none") + ".";
+    }
     var report = D.scenarios.scenarios[S.preset];
     if (report && S.preset !== "baseline") {
       var hist = report.arb_flip_months;
@@ -465,6 +498,13 @@
         '<span class="muted">' + esc(status) + ".</span>";
       list.appendChild(li);
     });
+    if (D.ais) {
+      var li = document.createElement("li");
+      li.textContent = "Live AIS layer (teal dots): " + D.ais.ships.length + " tankers near chokepoints, " +
+        D.ais.filter + ", collected over " + D.ais.minutes + " minutes to " + D.ais.collected_at +
+        " from aisstream.io. AIS types do not separate LNG carriers from other tankers.";
+      list.appendChild(li);
+    }
     var body = document.querySelector("#assumptions tbody");
     D.meta.assumptions.forEach(function (a) {
       var tr = document.createElement("tr");
@@ -492,7 +532,8 @@
     syncControls();
     drawMeta();
     initGlobe();
-    update();
+    if (!applyHash()) update();
+    window.addEventListener("hashchange", applyHash);
   }).catch(function (err) {
     $("error").textContent = "Could not load site data (" + err.message + "). Build it with `make all` and serve the site folder over HTTP with `make serve`.";
     $("error").hidden = false;

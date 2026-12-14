@@ -7,6 +7,7 @@ network.json   chokepoint centrality for every set of closed controls
 scenarios.json the Python scenario report (reference month, flip history)
 meta.json      sources, licences, data status and every documented assumption
 land.geojson   Natural Earth land polygons for the base map
+ais.json       optional live AIS positions, only with --with-ais (see ais.py)
 
 Output depends only on the inputs: same inputs, byte-identical files.
 """
@@ -80,12 +81,14 @@ def meta_payload():
     for path, e in config.entries(config.load_yaml("assumptions.yaml")):
         assumptions.append({"name": path, "value": e["value"], "unit": e["unit"], "source": e["source"],
                             "todo": str(e["source"]).startswith("TODO") or "TODO" in str(e["source"])})
-    return {"sources": sources, "assumptions": assumptions}
+    # ais.run flips this to True after it writes ais.json, so the page knows to fetch it
+    return {"sources": sources, "assumptions": assumptions, "ais": False}
 
 
 def build(out_dir=None):
     out = out_dir or config.SITE_DATA
     out.mkdir(parents=True, exist_ok=True)
+    (out / "ais.json").unlink(missing_ok=True)  # only present when this build collected it
     ctx = model.context()
     config.write_json(out / "model.json", model_payload(ctx), compact=True)
     geometry = {rid: r["coords"] for rid, r in load_processed("routes.json")["routes"].items()}
@@ -93,7 +96,11 @@ def build(out_dir=None):
     config.write_json(out / "network.json", load_processed("network.json"), compact=True)
     report = load_processed("scenarios.json")
     slim = {sid: {k: r[k] for k in ("label", "totals", "arb_flip_months")} for sid, r in report["scenarios"].items()}
-    config.write_json(out / "scenarios.json", {"month": report["month"], "scenarios": slim}, compact=True)
+    replays = {sid: {k: r[k] for k in ("label", "start_month", "end_month", "months_with_prices",
+                                        "mean_tonne_mile_index", "arb_flip_months")}
+               for sid, r in report.get("replays", {}).items()}
+    config.write_json(out / "scenarios.json",
+                      {"month": report["month"], "scenarios": slim, "replays": replays}, compact=True)
     config.write_json(out / "meta.json", meta_payload())
     land, src = fetch.raw_or_snapshot("land")
     shutil.copyfile(land, out / "land.geojson")
@@ -102,3 +109,6 @@ def build(out_dir=None):
 
 def run(args):
     build()
+    if getattr(args, "with_ais", False):
+        from . import ais
+        ais.run(args)
